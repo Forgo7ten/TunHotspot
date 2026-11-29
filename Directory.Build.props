@@ -1,0 +1,14 @@
+<Project>
+
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Product>TunHotspot</Product>
+    <Authors>Forgo7ten</Authors>
+    <Company>Forgo7ten</Company>
+    <Copyright>Copyright (c) 2026 Forgo7ten</Copyright>
+    <Description>Bind Windows 10/11 Mobile Hotspot directly to a VPN/TUN virtual adapter via WinRT or legacy ICS.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,42 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E01}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E02}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunHotspot.Core", "src\TunHotspot.Core\TunHotspot.Core.csproj", "{D1A2B3C4-1111-4222-8333-444455556661}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunHotspot.Cli", "src\TunHotspot.Cli\TunHotspot.Cli.csproj", "{D1A2B3C4-1111-4222-8333-444455556662}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunHotspot.Tests", "tests\TunHotspot.Tests\TunHotspot.Tests.csproj", "{D1A2B3C4-1111-4222-8333-444455556663}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D1A2B3C4-1111-4222-8333-444455556661}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556661}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556661}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556661}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556662}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556662}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556662}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556662}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556663}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556663}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556663}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1A2B3C4-1111-4222-8333-444455556663}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D1A2B3C4-1111-4222-8333-444455556661} = {8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E01}
+		{D1A2B3C4-1111-4222-8333-444455556662} = {8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E01}
+		{D1A2B3C4-1111-4222-8333-444455556663} = {8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E02}
+	EndGlobalSection
+EndGlobal

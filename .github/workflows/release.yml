@@ -1,0 +1,150 @@
+name: Release TunHotspot
+
+on:
+  # Tag 自动发布。
+  push:
+    tags: ["v*"]
+
+  # 手动发布入口（自动从 Directory.Build.props 读取 <Version> 并打 Tag 发布）。
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 防止两个发布任务同时操作同一个 Release。
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      # 手动发布时从根目录 Directory.Build.props 读取版本。
+      - name: Read release version from Directory.Build.props
+        id: version
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          SELECTED_REF: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash scripts/release/read-version.sh
+
+      - name: Restore dependencies
+        run: dotnet restore TunHotspot.sln
+
+      # 版本一致性检查、零警告构建与自动化单元测试。
+      - name: Validate version and test
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag || github.ref_name }}
+        run: |
+          props_version="$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' Directory.Build.props | head -n 1 | tr -d '\r[:space:]')"
+          test "${RELEASE_TAG#v}" = "${props_version}"
+          dotnet build TunHotspot.sln -c Release --no-restore -p:TreatWarningsAsErrors=true
+          dotnet test TunHotspot.sln -c Release --no-build
+
+      # 同时构建两种单文件可执行程序并生成对应的 .sha256 校验文件：
+      # 1. TunHotspot-<tag>-win-x64.exe（轻量单文件版，依赖 .NET 6 Runtime）
+      # 2. TunHotspot-<tag>-win-x64-standalone.exe（独立完整单文件版，内置 .NET Runtime）
+      - name: Build release binaries and checksums
+        id: package
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag || github.ref_name }}
+        run: |
+          # 1. 轻量单文件版（不内置运行时）
+          dotnet publish src/TunHotspot.Cli/TunHotspot.Cli.csproj \
+            -p:PublishProfile=win-x64-fxdependent \
+            -o publish-fxdependent
+
+          fx_exe="TunHotspot-${RELEASE_TAG}-win-x64.exe"
+          fx_sha="${fx_exe}.sha256"
+          cp publish-fxdependent/tunhotspot.exe "${fx_exe}"
+
+          fx_version="$(./"${fx_exe}" --version | awk '{print $2}' | tr -d '\r[:space:]')"
+          test "${RELEASE_TAG#v}" = "${fx_version}"
+
+          sha256sum "${fx_exe}" > "${fx_sha}"
+          sha256sum -c "${fx_sha}"
+
+          # 2. 独立完整单文件版（内置 .NET 运行时）
+          dotnet publish src/TunHotspot.Cli/TunHotspot.Cli.csproj \
+            -p:PublishProfile=win-x64-singlefile \
+            -o publish-selfcontained
+
+          sc_exe="TunHotspot-${RELEASE_TAG}-win-x64-standalone.exe"
+          sc_sha="${sc_exe}.sha256"
+          cp publish-selfcontained/tunhotspot.exe "${sc_exe}"
+
+          sc_version="$(./"${sc_exe}" --version | awk '{print $2}' | tr -d '\r[:space:]')"
+          test "${RELEASE_TAG#v}" = "${sc_version}"
+
+          sha256sum "${sc_exe}" > "${sc_sha}"
+          sha256sum -c "${sc_sha}"
+
+          {
+            echo "fx_exe=${fx_exe}"
+            echo "fx_sha=${fx_sha}"
+            echo "sc_exe=${sc_exe}"
+            echo "sc_sha=${sc_sha}"
+          } >> "${GITHUB_OUTPUT}"
+
+      # 手动发布：在全部构建与产物门禁通过后、生成发布说明前，先协调已有 Tag / Release。
+      - name: Reconcile release tag
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+        run: bash scripts/release/reconcile-tag.sh
+
+      # 生成本次发布说明（GitHub 原生内容后追加 ## Commits 倒序列表）。
+      - name: Generate release notes
+        id: notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag || github.ref_name }}
+        run: bash scripts/release/generate-notes.sh
+
+      # 手动发布：创建 Tag 和 Release，直接上传两个 .exe 单文件及其 .sha256 校验文件。
+      - name: Publish manual release
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+          FX_EXE: ${{ steps.package.outputs.fx_exe }}
+          FX_SHA: ${{ steps.package.outputs.fx_sha }}
+          SC_EXE: ${{ steps.package.outputs.sc_exe }}
+          SC_SHA: ${{ steps.package.outputs.sc_sha }}
+          NOTES_FILE: ${{ steps.notes.outputs.notes_file }}
+        run: |
+          gh release create "${RELEASE_TAG}" \
+            "${FX_EXE}" "${FX_SHA}" \
+            "${SC_EXE}" "${SC_SHA}" \
+            --target "${GITHUB_SHA}" \
+            --title "TunHotspot ${RELEASE_TAG}" \
+            --notes-file "${NOTES_FILE}"
+
+      # Tag 自动发布。
+      - name: Publish tag release
+        if: ${{ github.event_name == 'push' }}
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "${{ steps.package.outputs.fx_exe }},${{ steps.package.outputs.fx_sha }},${{ steps.package.outputs.sc_exe }},${{ steps.package.outputs.sc_sha }}"
+          bodyFile: ${{ steps.notes.outputs.notes_file }}
+          allowUpdates: true
+          artifactErrorsFailBuild: true
+          token: ${{ secrets.GITHUB_TOKEN }}
