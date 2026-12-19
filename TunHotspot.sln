@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunHotspot.Cli", "src\TunHo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunHotspot.Tests", "tests\TunHotspot.Tests\TunHotspot.Tests.csproj", "{D1A2B3C4-1111-4222-8333-444455556663}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TunHotspot.Desktop", "src\TunHotspot.Desktop\TunHotspot.Desktop.csproj", "{7129C02D-7CF1-451D-AB95-42F94F08BCA1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,6 +32,10 @@ Global
 		{D1A2B3C4-1111-4222-8333-444455556663}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D1A2B3C4-1111-4222-8333-444455556663}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D1A2B3C4-1111-4222-8333-444455556663}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7129C02D-7CF1-451D-AB95-42F94F08BCA1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7129C02D-7CF1-451D-AB95-42F94F08BCA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7129C02D-7CF1-451D-AB95-42F94F08BCA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7129C02D-7CF1-451D-AB95-42F94F08BCA1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -38,5 +44,6 @@ Global
 		{D1A2B3C4-1111-4222-8333-444455556661} = {8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E01}
 		{D1A2B3C4-1111-4222-8333-444455556662} = {8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E01}
 		{D1A2B3C4-1111-4222-8333-444455556663} = {8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E02}
+		{7129C02D-7CF1-451D-AB95-42F94F08BCA1} = {8B4E3C10-1A2B-4C3D-8E4F-5A6B7C8D9E01}
 	EndGlobalSection
 EndGlobal

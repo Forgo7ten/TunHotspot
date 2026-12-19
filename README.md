@@ -1,6 +1,6 @@
 # TunHotspot
 
-**一键将 Windows 10/11 移动热点（Mobile Hotspot）上游绑定至 VPN / TUN 虚拟网卡的命令行工具。**
+**一键将 Windows 10/11 移动热点（Mobile Hotspot）绑定至 VPN / TUN 虚拟网卡，支持桌面界面与命令行。**
 
 无需在手机、平板、Switch / PlayStation / Apple TV 或其他接入设备上配置代理，连接 Windows 移动热点即可透明通过本机三层 TUN 隧道（如 Mihomo / Clash.Meta、sing-box、WireGuard、OpenVPN 等）转发流量。
 
@@ -41,7 +41,20 @@
 
 ---
 
-## 快速上手（Quick Start）
+## 桌面版
+
+运行 `TunHotspot.Desktop.exe` 打开中文快捷面板。独立版内置 .NET 桌面运行时，不需要安装 CLI。打开程序只会查询状态，不会自动开启、关闭或接管热点。
+
+- **快捷面板**显示热点状态、运行时长、TUN 网卡、IPv4、绑定方式和接入设备。点主按钮开启或关闭热点。若 Windows 已经手动开启热点，接管前会提示断开设备。TUN 掉线后仍可尝试关闭已托管热点。
+- **清理会话**只在热点已关闭但仍有上次共享记录时出现。点击后通过与 `tunhotspot stop` 相同的流程清理。ICS 会话还会解除关联的共享。
+- **托盘**左键点击图标可快速开关热点，点击弹窗标题返回主窗口。右键可进入设置或退出。最小化和关闭窗口都会保留托盘图标，退出程序也不会主动关闭热点。要停止共享，请先点击「关闭热点」。
+- **设置**可选择 TUN 网卡和启动模式，下次启动热点时生效。默认沿用 CLI 保存的网卡，无默认时识别唯一在线 TUN。桌面偏好单独保存在 `%LOCALAPPDATA%\TunHotspot\desktop.json`，不会修改 CLI 的 `config.json`。
+- **诊断**显示网卡、热点和设备之间的连接关系。点击各节点查看详情。兼容性检查只读，主动探测仍可使用 `tunhotspot check --probe-hotspot`。
+- **命令行**列出对应命令并支持复制。桌面版和 CLI 共用会话记录，可用其中一个启动、另一个关闭。建议避免同时操作。按 `F5` 刷新，按 `Esc` 返回主界面。
+
+默认以普通权限运行，优先使用 WinRT。如果设备需要传统共享，请在设置中选择 ICS，开关时按提示使用当前帐户授权。界面显示网卡和热点的状态，不检测接入设备的实际外网连通性。
+
+## 命令行快速上手（Quick Start）
 
 ### 1. 检查当前设备场景与兼容性
 
@@ -141,6 +154,12 @@ dotnet build TunHotspot.sln -c Release --warnaserror
 # 2. 运行全量单元测试（基于内存 Fake，不触碰真实系统热点或网络配置）
 dotnet test TunHotspot.sln -c Release
 
+# 启动桌面版
+dotnet run --project src/TunHotspot.Desktop -c Release
+
+# 发布桌面版（win-x64，独立单文件）
+dotnet publish src/TunHotspot.Desktop/TunHotspot.Desktop.csproj -c Release -p:PublishProfile=win-x64-singlefile
+
 # 3. 发布 win-x64 单文件可执行程序
 # (a) 自包含单文件版（内置运行时，无需目标机器安装 .NET Runtime）
 dotnet publish src/TunHotspot.Cli/TunHotspot.Cli.csproj -p:PublishProfile=win-x64-singlefile
@@ -149,6 +168,8 @@ dotnet publish src/TunHotspot.Cli/TunHotspot.Cli.csproj -p:PublishProfile=win-x6
 ```
 
 构建产物路径：
+- **桌面版（独立单文件）**：
+  `src/TunHotspot.Desktop/bin/Release/net6.0-windows10.0.19041.0/win-x64/publish/TunHotspot.Desktop.exe`
 - **框架依赖单文件版（约 250 KB，需本机已装 .NET 6 Runtime）**：
   `src/TunHotspot.Cli/bin/Release/net6.0-windows10.0.19041.0/win-x64/publish-fxdependent/tunhotspot.exe`
 - **自包含单文件版（零依赖单文件）**：

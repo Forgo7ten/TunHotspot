@@ -56,9 +56,10 @@ jobs:
           dotnet build TunHotspot.sln -c Release --no-restore -p:TreatWarningsAsErrors=true
           dotnet test TunHotspot.sln -c Release --no-build
 
-      # 同时构建两种单文件可执行程序并生成对应的 .sha256 校验文件：
+      # 两种 CLI 版本和独立桌面版，均附带 .sha256 校验文件。
       # 1. TunHotspot-<tag>-win-x64.exe（轻量单文件版，依赖 .NET 6 Runtime）
       # 2. TunHotspot-<tag>-win-x64-standalone.exe（独立完整单文件版，内置 .NET Runtime）
+      # 3. TunHotspot.Desktop-<tag>-win-x64.exe（独立桌面版）
       - name: Build release binaries and checksums
         id: package
         env:
@@ -94,11 +95,22 @@ jobs:
           sha256sum "${sc_exe}" > "${sc_sha}"
           sha256sum -c "${sc_sha}"
 
+          dotnet publish src/TunHotspot.Desktop/TunHotspot.Desktop.csproj -c Release \
+            -p:PublishProfile=win-x64-singlefile \
+            -o publish-desktop
+          desktop_exe="TunHotspot.Desktop-${RELEASE_TAG}-win-x64.exe"
+          desktop_sha="${desktop_exe}.sha256"
+          cp publish-desktop/TunHotspot.Desktop.exe "${desktop_exe}"
+          sha256sum "${desktop_exe}" > "${desktop_sha}"
+          sha256sum -c "${desktop_sha}"
+
           {
             echo "fx_exe=${fx_exe}"
             echo "fx_sha=${fx_sha}"
             echo "sc_exe=${sc_exe}"
             echo "sc_sha=${sc_sha}"
+            echo "desktop_exe=${desktop_exe}"
+            echo "desktop_sha=${desktop_sha}"
           } >> "${GITHUB_OUTPUT}"
 
       # 手动发布：在全部构建与产物门禁通过后、生成发布说明前，先协调已有 Tag / Release。
@@ -119,7 +131,7 @@ jobs:
           RELEASE_TAG: ${{ steps.version.outputs.release_tag || github.ref_name }}
         run: bash scripts/release/generate-notes.sh
 
-      # 手动发布：创建 Tag 和 Release，直接上传两个 .exe 单文件及其 .sha256 校验文件。
+      # 手动发布：上传 CLI、桌面版以及对应的校验文件。
       - name: Publish manual release
         if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
@@ -129,11 +141,14 @@ jobs:
           FX_SHA: ${{ steps.package.outputs.fx_sha }}
           SC_EXE: ${{ steps.package.outputs.sc_exe }}
           SC_SHA: ${{ steps.package.outputs.sc_sha }}
+          DESKTOP_EXE: ${{ steps.package.outputs.desktop_exe }}
+          DESKTOP_SHA: ${{ steps.package.outputs.desktop_sha }}
           NOTES_FILE: ${{ steps.notes.outputs.notes_file }}
         run: |
           gh release create "${RELEASE_TAG}" \
             "${FX_EXE}" "${FX_SHA}" \
             "${SC_EXE}" "${SC_SHA}" \
+            "${DESKTOP_EXE}" "${DESKTOP_SHA}" \
             --target "${GITHUB_SHA}" \
             --title "TunHotspot ${RELEASE_TAG}" \
             --notes-file "${NOTES_FILE}"
@@ -143,7 +158,7 @@ jobs:
         if: ${{ github.event_name == 'push' }}
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "${{ steps.package.outputs.fx_exe }},${{ steps.package.outputs.fx_sha }},${{ steps.package.outputs.sc_exe }},${{ steps.package.outputs.sc_sha }}"
+          artifacts: "${{ steps.package.outputs.fx_exe }},${{ steps.package.outputs.fx_sha }},${{ steps.package.outputs.sc_exe }},${{ steps.package.outputs.sc_sha }},${{ steps.package.outputs.desktop_exe }},${{ steps.package.outputs.desktop_sha }}"
           bodyFile: ${{ steps.notes.outputs.notes_file }}
           allowUpdates: true
           artifactErrorsFailBuild: true

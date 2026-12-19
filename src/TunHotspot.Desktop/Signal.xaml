@@ -1,0 +1,73 @@
+<Viewbox x:Class="TunHotspot.Desktop.Signal"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" IsHitTestVisible="False">
+ <Viewbox.Resources>
+  <LinearGradientBrush x:Key="Rim" StartPoint="0,0" EndPoint="1,0">
+   <GradientStop Color="#00F7FCFF" Offset="0"/><GradientStop Color="#B0F7FCFF" Offset=".45"/>
+   <GradientStop Color="#20F7FCFF" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Face" StartPoint=".05,.1" EndPoint=".85,.95">
+   <GradientStop Color="#66D4FF" Offset="0"/><GradientStop Color="#3CA7FF" Offset=".29"/>
+   <GradientStop Color="#1676F7" Offset=".64"/><GradientStop Color="#0B52CD" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Edge" StartPoint="0,0" EndPoint="1,0">
+   <GradientStop Color="#2086EC" Offset="0"/><GradientStop Color="#0640BA" Offset=".64"/>
+   <GradientStop Color="#348BF6" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Silver" StartPoint="0,0" EndPoint=".3,1">
+   <GradientStop Color="#CDD8E0" Offset="0"/><GradientStop Color="#71859B" Offset="1"/>
+  </LinearGradientBrush>
+  <RadialGradientBrush x:Key="Shadow">
+   <GradientStop Color="#840051DB" Offset="0"/><GradientStop Color="#00207AFF" Offset="1"/>
+  </RadialGradientBrush>
+  <Geometry x:Key="Waves">M-63 18Q0 -27 63 18Q70 23 64 30L60 34Q56 38 50 34Q0 -1 -50 34Q-56 38 -60 34L-64 30Q-70 23 -63 18Z M-40 44Q0 16 40 44Q46 48 42 54L37 59Q33 63 27 59Q0 41 -27 59Q-33 63 -37 59L-42 54Q-46 48 -40 44Z M-13 81A13 13 0 1 0 13 81A13 13 0 1 0 -13 81Z</Geometry>
+  <Style x:Key="Side" TargetType="Path">
+   <Setter Property="Data" Value="{StaticResource Waves}"/><Setter Property="Fill" Value="{StaticResource Edge}"/>
+   <Style.Triggers><DataTrigger Binding="{Binding Active}" Value="False"><Setter Property="Fill" Value="#60788D"/></DataTrigger></Style.Triggers>
+  </Style>
+ </Viewbox.Resources>
+ <Viewbox.Style>
+  <Style TargetType="Viewbox">
+   <Style.Triggers><DataTrigger Binding="{Binding Active}" Value="False"><Setter Property="Opacity" Value=".57"/></DataTrigger></Style.Triggers>
+  </Style>
+ </Viewbox.Style>
+ <Canvas Width="366" Height="216">
+  <Ellipse Width="508" Height="170" Canvas.Left="-75" Canvas.Top="67" Stroke="{StaticResource Rim}"/>
+  <Ellipse Width="394" Height="130" Canvas.Left="-18" Canvas.Top="87" Stroke="{StaticResource Rim}"/>
+  <Ellipse Width="284" Height="92" Canvas.Left="37" Canvas.Top="106" Stroke="{StaticResource Rim}"/>
+  <Ellipse Width="226" Height="74" Canvas.Left="66" Canvas.Top="115" Stroke="#88FFFFFF"/>
+  <Ellipse Width="236" Height="64" Canvas.Left="61" Canvas.Top="132" Fill="{StaticResource Shadow}"/>
+  <Path Data="M97 147H261V157C261 191 97 191 97 157Z" Stroke="#AAFFFFFF">
+   <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#DBFBFFFF" Offset="0"/><GradientStop Color="#8080C4FA" Offset=".18"/>
+    <GradientStop Color="#60559EFD" Offset=".45"/><GradientStop Color="#DD8ECFFF" Offset=".85"/>
+    <GradientStop Color="White" Offset="1"/>
+   </LinearGradientBrush></Path.Fill>
+  </Path>
+  <Ellipse Width="164" Height="52" Canvas.Left="97" Canvas.Top="121" Stroke="White" StrokeThickness="1.6">
+   <Ellipse.Fill><LinearGradientBrush StartPoint=".6,0" EndPoint=".35,1">
+    <GradientStop Color="#457FBFFF" Offset="0"/><GradientStop Color="#EFF7FEFF" Offset="1"/>
+   </LinearGradientBrush></Ellipse.Fill>
+  </Ellipse>
+  <Ellipse Width="130" Height="38" Canvas.Left="114" Canvas.Top="128" Stroke="#AAFFFFFF"/>
+  <Ellipse Width="96" Height="24" Canvas.Left="131" Canvas.Top="137" Fill="{StaticResource Shadow}" Opacity=".65"/>
+  <Ellipse Width="36" Height="10" Canvas.Left="161" Canvas.Top="144" Fill="{StaticResource Shadow}"/>
+  <Canvas Canvas.Left="179" Canvas.Top="42">
+   <Canvas.RenderTransform><ScaleTransform ScaleX=".96" ScaleY=".96"/></Canvas.RenderTransform>
+   <Path Canvas.Top="5" Style="{StaticResource Side}"/>
+   <Path Canvas.Top="2.5" Style="{StaticResource Side}"/>
+   <Path Data="{StaticResource Waves}" Stroke="#B0D7F4FF">
+    <Path.Style><Style TargetType="Path">
+     <Setter Property="Fill" Value="{StaticResource Face}"/>
+     <Style.Triggers><DataTrigger Binding="{Binding Active}" Value="False"><Setter Property="Fill" Value="{StaticResource Silver}"/></DataTrigger></Style.Triggers>
+    </Style></Path.Style>
+   </Path>
+   <Path Data="M-62 19Q0 -25 62 19M-39 45Q0 18 39 45" Stroke="{StaticResource Rim}" StrokeThickness="2.1"/>
+  </Canvas>
+  <Ellipse Width="10" Height="10" Canvas.Left="48" Canvas.Top="168" Fill="{StaticResource Face}" Stroke="White"/>
+  <Ellipse Width="8" Height="8" Canvas.Left="294" Canvas.Top="122" Fill="{StaticResource Face}" Stroke="White"/>
+  <Ellipse Width="6" Height="6" Canvas.Left="91" Canvas.Top="90" Fill="White"/>
+  <Ellipse Width="7" Height="7" Canvas.Left="324" Canvas.Top="192" Fill="White"/>
+  <Ellipse Width="5" Height="5" Canvas.Left="242" Canvas.Top="181" Fill="White"/>
+ </Canvas>
+</Viewbox>

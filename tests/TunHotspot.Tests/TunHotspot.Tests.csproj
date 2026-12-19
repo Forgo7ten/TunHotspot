@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\TunHotspot.Core\TunHotspot.Core.csproj" />
     <ProjectReference Include="..\..\src\TunHotspot.Cli\TunHotspot.Cli.csproj" />
+    <ProjectReference Include="..\..\src\TunHotspot.Desktop\TunHotspot.Desktop.csproj" />
   </ItemGroup>
 
 </Project>
